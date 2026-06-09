@@ -1,0 +1,182 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0f1117;
+  color: #e8eaed;
+}
+
+a {
+  color: #8ab4f8;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #2a2f3a;
+}
+
+nav a.active {
+  color: #fff;
+  font-weight: 600;
+}
+
+.card {
+  background: #1a1d27;
+  border: 1px solid #2a2f3a;
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.video-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 4/3;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 1rem 0;
+}
+
+.video-wrap video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+label {
+  display: block;
+  margin: 0.5rem 0 0.25rem;
+  font-size: 0.875rem;
+  color: #9aa0a6;
+}
+
+input,
+select {
+  width: 100%;
+  max-width: 320px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #3c4043;
+  background: #0f1117;
+  color: #e8eaed;
+}
+
+button {
+  margin-top: 1rem;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 8px;
+  background: #1a73e8;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: #3c4043;
+}
+
+.status {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.status.ok {
+  background: #1e3a2f;
+  color: #81c995;
+}
+
+.status.err {
+  background: #3a1e1e;
+  color: #f28b82;
+}
+
+.status.info {
+  background: #1e2a3a;
+  color: #8ab4f8;
+}
+
+.consent {
+  font-size: 0.85rem;
+  color: #9aa0a6;
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border-left: 3px solid #1a73e8;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.viz-canvas {
+  width: 100%;
+  max-width: 640px;
+  height: 360px;
+  background: #0f1117;
+  border-radius: 8px;
+  border: 1px solid #2a2f3a;
+}
+
+.user-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+
+.user-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #2a2f3a;
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #2a2f3a;
+}
+
+.badge.admin {
+  background: #3d2a1e;
+  color: #fbbc04;
+}
+
+.badge.user {
+  background: #1e2a3a;
+  color: #8ab4f8;
+}
