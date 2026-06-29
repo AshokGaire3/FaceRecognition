@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { captureFrame, postImage, randomSessionId } from "../api";
-import { useWebcam, WebcamVideo } from "../hooks/useWebcam";
+import { FaceOverlay, useFaceCapture } from "../components/FaceCaptureView";
 
 interface VerifyResult {
   access: string;
@@ -15,50 +15,29 @@ interface VerifyResult {
 }
 
 export default function Unlock() {
-  const { videoRef, ready, error } = useWebcam();
+  const { videoRef, ready, error, preview } = useFaceCapture();
   const sessionId = useRef(randomSessionId());
   const [livenessOk, setLivenessOk] = useState(false);
   const [result, setResult] = useState<VerifyResult | null>(null);
   const [hint, setHint] = useState("Blink once to verify liveness, then unlock");
+  const livenessOkRef = useRef(false);
 
   const resetLiveness = useCallback(async () => {
     const form = new FormData();
     form.append("session_id", sessionId.current);
     await fetch("/api/verify/reset-liveness", { method: "POST", body: form });
     sessionId.current = randomSessionId();
+    livenessOkRef.current = false;
     setLivenessOk(false);
     setHint("Blink once to verify liveness, then unlock");
   }, []);
 
-  useEffect(() => {
-    if (!ready || !videoRef.current) return;
-    let cancelled = false;
-
-    const tick = async () => {
-      if (cancelled || !videoRef.current) return;
-      try {
-        const blob = await captureFrame(videoRef.current);
-        const res = await postImage("/verify/liveness", blob, { session_id: sessionId.current });
-        const data = await res.json();
-        if (!cancelled) {
-          setLivenessOk(data.liveness_passed);
-          if (!data.liveness_passed) {
-            setHint("Please blink naturally…");
-          } else {
-            setHint("Liveness verified — tap Unlock");
-          }
-        }
-      } catch {
-        /* ignore frame errors */
-      }
-    };
-
-    const id = setInterval(tick, 500);
-    return () => {
-      cancelled = true;
-      clearInterval(id);
-    };
-  }, [ready, videoRef]);
+  // Poll liveness on same frames as face overlay (share preview interval)
+  useFaceLivenessPoll(videoRef, ready, sessionId, (passed) => {
+    livenessOkRef.current = passed;
+    setLivenessOk(passed);
+    setHint(passed ? "Liveness verified — tap Unlock" : "Please blink naturally…");
+  });
 
   async function handleUnlock() {
     if (!videoRef.current) return;
@@ -83,10 +62,7 @@ export default function Unlock() {
         returned on match.
       </p>
 
-      <div className="video-wrap">
-        <WebcamVideo videoRef={videoRef} />
-      </div>
-      {error && <div className="status err">{error}</div>}
+      <FaceOverlay videoRef={videoRef} preview={preview} error={error} showHint={false} />
 
       <div className={`status ${livenessOk ? "ok" : "info"}`}>{hint}</div>
 
@@ -128,4 +104,37 @@ export default function Unlock() {
       )}
     </div>
   );
+}
+
+function useFaceLivenessPoll(
+  videoRef: React.RefObject<HTMLVideoElement | null>,
+  ready: boolean,
+  sessionId: React.RefObject<string>,
+  onUpdate: (passed: boolean) => void,
+) {
+  const onLiveness = useRef(onUpdate);
+  onLiveness.current = onUpdate;
+
+  useEffect(() => {
+    if (!ready || !videoRef.current) return;
+    let cancelled = false;
+
+    const tick = async () => {
+      if (cancelled || !videoRef.current) return;
+      try {
+        const blob = await captureFrame(videoRef.current);
+        const res = await postImage("/verify/liveness", blob, { session_id: sessionId.current });
+        const data = await res.json();
+        if (!cancelled) onLiveness.current(data.liveness_passed);
+      } catch {
+        /* ignore */
+      }
+    };
+
+    const id = setInterval(tick, 500);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [ready, videoRef, sessionId]);
 }

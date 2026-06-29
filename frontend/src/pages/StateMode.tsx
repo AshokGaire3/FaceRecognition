@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { captureFrame, postImage } from "../api";
-import { useWebcam, WebcamVideo } from "../hooks/useWebcam";
+import { FaceOverlay, useFaceCapture } from "../components/FaceCaptureView";
 
 interface StateResult {
   presence: string;
@@ -14,7 +14,7 @@ interface StateResult {
 }
 
 export default function StateMode() {
-  const { videoRef, ready, error } = useWebcam();
+  const { videoRef, ready, error, preview } = useFaceCapture();
   const [state, setState] = useState<StateResult | null>(null);
   const [running, setRunning] = useState(true);
 
@@ -55,10 +55,7 @@ export default function StateMode() {
       <h1>User Mode</h1>
       <p>Live emotion and attention detection combined with identity when enrolled.</p>
 
-      <div className="video-wrap">
-        <WebcamVideo videoRef={videoRef} />
-      </div>
-      {error && <div className="status err">{error}</div>}
+      <FaceOverlay videoRef={videoRef} preview={preview} error={error} />
 
       <button type="button" className="secondary" onClick={() => setRunning((r) => !r)}>
         {running ? "Pause analysis" : "Resume analysis"}

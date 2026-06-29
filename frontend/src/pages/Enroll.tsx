@@ -1,9 +1,9 @@
 import { FormEvent, useState } from "react";
 import { captureFrame, postImages } from "../api";
-import { useWebcam, WebcamVideo } from "../hooks/useWebcam";
+import { FaceOverlay, useFaceCapture } from "../components/FaceCaptureView";
 
 export default function Enroll() {
-  const { videoRef, ready, error } = useWebcam();
+  const { videoRef, ready, error, preview } = useFaceCapture();
   const [name, setName] = useState("");
   const [role, setRole] = useState<"admin" | "user">("user");
   const [consent, setConsent] = useState(false);
@@ -57,10 +57,12 @@ export default function Enroll() {
           <option value="user">User</option>
         </select>
 
-        <div className="video-wrap">
-          <WebcamVideo videoRef={videoRef} />
-        </div>
-        {error && <div className="status err">{error}</div>}
+        <FaceOverlay
+          videoRef={videoRef}
+          preview={preview}
+          error={error}
+          hint="Align your face — yellow dots show the geometry used for embedding"
+        />
 
         <button type="submit" disabled={!consent || !ready || loading || !name.trim()}>
           {loading ? "Enrolling…" : "Enroll"}

@@ -61,6 +61,30 @@ nav a.active {
   object-fit: cover;
 }
 
+.face-overlay-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.face-hint {
+  margin-top: 0.5rem;
+}
+
+.face-legend {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: #9aa0a6;
+  line-height: 1.4;
+}
+
+.face-legend strong {
+  color: #8ab4f8;
+  font-weight: 600;
+}
+
 label {
   display: block;
   margin: 0.5rem 0 0.25rem;
