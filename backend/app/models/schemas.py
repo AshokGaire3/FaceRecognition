@@ -70,3 +70,27 @@ class EmbeddingPoint(BaseModel):
 class EmbeddingVizResponse(BaseModel):
     points: list[EmbeddingPoint]
     threshold: float
+
+
+class FaceKeypoint(BaseModel):
+    x: float
+    y: float
+    label: str | None = None
+
+
+class FaceLandmark(BaseModel):
+    x: float
+    y: float
+
+
+class FacePreviewResponse(BaseModel):
+    detected: bool
+    image_width: int
+    image_height: int
+    bbox: list[float] | None = None
+    det_score: float | None = None
+    keypoints: list[FaceKeypoint] = []
+    landmarks: list[FaceLandmark] = []
+    mesh_chains: list[list[int]] = []
+    align_edges: list[list[int]] = []
+    hint: str | None = None

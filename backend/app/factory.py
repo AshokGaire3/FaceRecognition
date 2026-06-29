@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.models.db import init_db
-from app.routes import enroll, state, users, verify
+from app.routes import detect, enroll, state, users, verify
 
 
 def register_face_routes(
@@ -18,6 +18,7 @@ def register_face_routes(
     enable_admin: bool = True,
 ) -> None:
     """Mount face auth routes on an existing FastAPI app."""
+    app.include_router(detect.router, prefix=prefix)
     app.include_router(enroll.router, prefix=prefix)
     app.include_router(verify.router, prefix=prefix)
     if enable_state:
