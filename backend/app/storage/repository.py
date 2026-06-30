@@ -150,6 +150,11 @@ def delete_user(db: Session, user_id: str) -> bool:
     return True
 
 
+def export_gallery(db: Session) -> list[tuple[User, list[FaceTemplate]]]:
+    users = db.query(User).order_by(User.created_at).all()
+    return [(user, list(user.templates)) for user in users]
+
+
 def get_all_template_embeddings(db: Session) -> list[tuple[str, str, str, np.ndarray]]:
     """One averaged embedding per user for visualization."""
     users = db.query(User).all()

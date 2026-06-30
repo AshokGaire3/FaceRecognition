@@ -104,7 +104,7 @@ class FaceAuthService:
             external_id=user.external_id,
             template_id=template.id,
             embedding_dim=len(embedding),
-            message=f"Stored {len(embedding)}-d feature vector for {user.role.title()} {user.name}",
+            message=f"Enrolled {user.name} ({user.role}) — {len(embedding)}-d embedding saved",
         )
 
     def check_liveness(self, image_bytes: bytes, session_id: str) -> LivenessResult:

@@ -1,10 +1,26 @@
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.models.db import get_db
-from app.models.schemas import EmbeddingPoint, EmbeddingVizResponse, UserOut
-from app.storage.repository import delete_user, get_all_template_embeddings, get_user_by_external_id, list_users
+from app.models.schemas import (
+    EmbeddingPoint,
+    EmbeddingVizResponse,
+    GalleryExportResponse,
+    TemplateExport,
+    UserExport,
+    UserOut,
+)
+from app.storage.repository import (
+    bytes_to_embedding,
+    delete_user,
+    export_gallery,
+    get_all_template_embeddings,
+    get_user_by_external_id,
+    list_users,
+)
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -44,6 +60,50 @@ def remove_user(user_id: str, db: Session = Depends(get_db)):
     if not delete_user(db, user_id):
         raise HTTPException(status_code=404, detail="User not found")
     return {"ok": True}
+
+
+@router.get("/export", response_model=GalleryExportResponse)
+def export_users(db: Session = Depends(get_db)):
+    """Export enrolled users and embeddings for local trial backup or main-DB migration."""
+    rows = export_gallery(db)
+    users_out: list[UserExport] = []
+    template_count = 0
+    embedding_dim = 512
+
+    for user, templates in rows:
+        template_exports: list[TemplateExport] = []
+        for template in templates:
+            embedding = bytes_to_embedding(template.embedding)
+            embedding_dim = len(embedding)
+            template_exports.append(
+                TemplateExport(
+                    id=template.id,
+                    source=template.source,
+                    embedding=embedding.tolist(),
+                    created_at=template.created_at,
+                )
+            )
+        template_count += len(template_exports)
+        users_out.append(
+            UserExport(
+                id=user.id,
+                external_id=user.external_id,
+                name=user.name,
+                role=user.role,
+                created_at=user.created_at,
+                updated_at=user.updated_at,
+                templates=template_exports,
+            )
+        )
+
+    return GalleryExportResponse(
+        exported_at=datetime.utcnow(),
+        embedding_dim=embedding_dim,
+        model_name=settings.model_name,
+        user_count=len(users_out),
+        template_count=template_count,
+        users=users_out,
+    )
 
 
 @router.get("/embeddings/viz", response_model=EmbeddingVizResponse)

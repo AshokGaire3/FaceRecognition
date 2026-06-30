@@ -2,7 +2,7 @@
  * Drop-in client for the face auth API. Copy into any React/TS host app.
  */
 
-export type FaceRole = "admin" | "user";
+export type FaceRole = string;
 
 export interface VerifyResult {
   access: "granted" | "denied";

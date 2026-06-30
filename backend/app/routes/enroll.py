@@ -16,8 +16,14 @@ async def enroll(
     external_id: str | None = Form(default=None),
     db: Session = Depends(get_db),
 ):
-    if role not in ("admin", "user"):
-        raise HTTPException(status_code=400, detail="role must be admin or user")
+    name = name.strip()
+    role = role.strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="Name is required")
+    if not role:
+        raise HTTPException(status_code=400, detail="Relationship or label is required")
+    if len(role) > 64:
+        raise HTTPException(status_code=400, detail="Label must be 64 characters or fewer")
     if not images:
         raise HTTPException(status_code=400, detail="At least one image required")
 
