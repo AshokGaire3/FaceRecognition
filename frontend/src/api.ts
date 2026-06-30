@@ -1,17 +1,26 @@
 export const API = "/api";
 
+const FRAME_MAX_WIDTH = 640;
+const FRAME_JPEG_QUALITY = 0.82;
+
 export function randomSessionId(): string {
   return crypto.randomUUID();
 }
 
-export async function captureFrame(video: HTMLVideoElement): Promise<Blob> {
+/** Capture a downscaled JPEG frame — smaller uploads, faster inference. */
+export async function captureFrame(video: HTMLVideoElement, maxWidth = FRAME_MAX_WIDTH): Promise<Blob> {
+  const scale = Math.min(1, maxWidth / video.videoWidth);
   const canvas = document.createElement("canvas");
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
+  canvas.width = Math.round(video.videoWidth * scale);
+  canvas.height = Math.round(video.videoHeight * scale);
   const ctx = canvas.getContext("2d")!;
-  ctx.drawImage(video, 0, 0);
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
   return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("capture failed"))), "image/jpeg", 0.92);
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error("capture failed"))),
+      "image/jpeg",
+      FRAME_JPEG_QUALITY,
+    );
   });
 }
 
