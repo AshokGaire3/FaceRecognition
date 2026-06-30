@@ -1,33 +1,59 @@
-import { FormEvent, useState } from "react";
-import { captureFrame, postImages } from "../api";
+import { FormEvent, useEffect, useState } from "react";
+import { API, captureFrame, postImages } from "../api";
+import ConsentGate, { hasStoredConsent } from "../components/ConsentGate";
 import { FaceOverlay, useFaceCapture } from "../components/FaceCaptureView";
 
+const ROLE_SUGGESTIONS = ["Owner", "Spouse", "Partner", "Child", "Parent", "Sibling", "Friend", "Guest", "Colleague"];
+
+const ENROLL_FRAMES = 3;
+const ENROLL_FRAME_GAP_MS = 120;
+
 export default function Enroll() {
-  const { videoRef, ready, error, preview } = useFaceCapture();
-  const [name, setName] = useState("");
-  const [role, setRole] = useState<"admin" | "user">("user");
-  const [consent, setConsent] = useState(false);
-  const [status, setStatus] = useState<{ type: "ok" | "err" | "info"; text: string } | null>(null);
+  const [consented, setConsented] = useState(hasStoredConsent);
   const [loading, setLoading] = useState(false);
+  const { videoRef, bindVideo, ready, error, preview, retry } = useFaceCapture({
+    active: consented,
+    preview: consented && !loading,
+  });
+  const [name, setName] = useState("");
+  const [role, setRole] = useState("");
+  const [status, setStatus] = useState<{ type: "ok" | "err" | "info"; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!consented) return;
+    fetch(`${API}/users`)
+      .then((r) => r.json())
+      .then((users: unknown[]) => {
+        if (users.length === 0) setRole("Owner");
+      })
+      .catch(() => {});
+  }, [consented]);
 
   async function handleEnroll(e: FormEvent) {
     e.preventDefault();
-    if (!videoRef.current || !ready) return;
+    if (!videoRef.current || !ready || !name.trim() || !role.trim()) return;
     setLoading(true);
-    setStatus({ type: "info", text: "Capturing frames… look slightly left and right" });
+    setStatus({ type: "info", text: "Capturing… hold still" });
 
     try {
       const frames: Blob[] = [];
-      for (let i = 0; i < 5; i++) {
-        await new Promise((r) => setTimeout(r, 400));
+      for (let i = 0; i < ENROLL_FRAMES; i++) {
+        if (i > 0) await new Promise((r) => setTimeout(r, ENROLL_FRAME_GAP_MS));
+        setStatus({ type: "info", text: `Capturing frame ${i + 1} of ${ENROLL_FRAMES}…` });
         frames.push(await captureFrame(videoRef.current));
       }
 
-      const res = await postImages("/enroll", frames, { name, role });
+      setStatus({ type: "info", text: "Processing face…" });
+      const res = await postImages("/enroll", frames, { name: name.trim(), role: role.trim() });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || "Enrollment failed");
 
-      setStatus({ type: "ok", text: data.message });
+      setStatus({
+        type: "ok",
+        text: `${data.name} enrolled as ${data.role}. Saved locally — view or export from People.`,
+      });
+      setName("");
+      setRole("");
     } catch (err) {
       setStatus({ type: "err", text: err instanceof Error ? err.message : "Enrollment failed" });
     } finally {
@@ -35,39 +61,66 @@ export default function Enroll() {
     }
   }
 
+  const canSubmit = consented && ready && name.trim() && role.trim() && !loading;
+
   return (
-    <div className="card">
-      <h1>Enroll Face</h1>
-      <p>Register an admin or user by capturing facial features. Only a 512-d embedding is stored — no photo.</p>
+    <div className="page">
+      <header className="page-header">
+        <h1>Add a face</h1>
+        <p>Enroll yourself or someone on this device — partner, family, a friend. Only a face embedding is saved.</p>
+      </header>
 
-      <div className="consent">
-        <label>
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> I consent to
-          storing a biometric face template locally on this device for unlock and mode detection.
-        </label>
-      </div>
+      {!consented ? (
+        <ConsentGate onAccepted={() => setConsented(true)} />
+      ) : (
+        <form className="enroll-form card" onSubmit={handleEnroll}>
+          <div className="form-row">
+            <div className="field">
+              <label htmlFor="name">Name</label>
+              <input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Shiv"
+                autoComplete="name"
+                required
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="role">Relationship / label</label>
+              <input
+                id="role"
+                list="role-suggestions"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                placeholder="e.g. Owner, Spouse, Child"
+                required
+              />
+              <datalist id="role-suggestions">
+                {ROLE_SUGGESTIONS.map((r) => (
+                  <option key={r} value={r} />
+                ))}
+              </datalist>
+            </div>
+          </div>
 
-      <form onSubmit={handleEnroll}>
-        <label htmlFor="name">Name</label>
-        <input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
+          <FaceOverlay
+            videoRef={videoRef}
+            bindVideo={bindVideo}
+            preview={preview}
+            error={error}
+            onRetryCamera={retry}
+            hint="Center the face — mesh shows what gets embedded"
+            compactLegend
+          />
 
-        <label htmlFor="role">Role</label>
-        <select id="role" value={role} onChange={(e) => setRole(e.target.value as "admin" | "user")}>
-          <option value="admin">Admin</option>
-          <option value="user">User</option>
-        </select>
-
-        <FaceOverlay
-          videoRef={videoRef}
-          preview={preview}
-          error={error}
-          hint="Align your face — yellow dots show the geometry used for embedding"
-        />
-
-        <button type="submit" disabled={!consent || !ready || loading || !name.trim()}>
-          {loading ? "Enrolling…" : "Enroll"}
-        </button>
-      </form>
+          <div className="actions">
+            <button type="submit" className="primary" disabled={!canSubmit}>
+              {loading ? "Saving…" : "Save face"}
+            </button>
+          </div>
+        </form>
+      )}
 
       {status && <div className={`status ${status.type}`}>{status.text}</div>}
     </div>
