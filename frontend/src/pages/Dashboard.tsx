@@ -67,7 +67,7 @@ export default function Dashboard() {
       const { cx, cy } = toCanvas(p.x, p.y);
       ctx.beginPath();
       ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-      ctx.fillStyle = p.role === "admin" ? "#fbbc04" : "#8ab4f8";
+      ctx.fillStyle = hashColor(p.role);
       ctx.fill();
       ctx.fillStyle = "#e8eaed";
       ctx.fillText(p.name, cx + 14, cy + 4);
@@ -79,20 +79,42 @@ export default function Dashboard() {
     load();
   }
 
+  async function exportGallery() {
+    const res = await fetch(`${API}/users/export`);
+    if (!res.ok) return;
+    const data = await res.json();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `face-gallery-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="card">
-      <h1>Dashboard</h1>
-      <p>Enrolled users and embedding space visualization. No raw photos are stored.</p>
+      <h1>People</h1>
+      <p>
+        Everyone enrolled on this device is saved in a local SQLite database on the backend (
+        <code>backend/data/face.db</code>). Only embeddings are stored — never photos.
+      </p>
 
-      <h2>Enrolled users</h2>
+      <div className="actions" style={{ marginBottom: "1rem" }}>
+        <button type="button" className="secondary" onClick={exportGallery} disabled={users.length === 0}>
+          Export gallery (JSON)
+        </button>
+      </div>
+
+      <h2>Enrolled</h2>
       {users.length === 0 ? (
-        <p>No users enrolled yet.</p>
+        <p>No one enrolled yet.</p>
       ) : (
         <ul className="user-list">
           {users.map((u) => (
             <li key={u.id}>
               <span>
-                {u.name} <span className={`badge ${u.role}`}>{u.role}</span>
+                {u.name} <span className="badge">{u.role}</span>
                 {u.external_id && ` · ext:${u.external_id}`} · {u.template_count} template(s)
               </span>
               <button type="button" className="secondary" onClick={() => removeUser(u.id)}>
@@ -110,4 +132,11 @@ export default function Dashboard() {
       </p>
     </div>
   );
+}
+
+function hashColor(s: string): string {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  const hue = h % 360;
+  return `hsl(${hue} 55% 58%)`;
 }

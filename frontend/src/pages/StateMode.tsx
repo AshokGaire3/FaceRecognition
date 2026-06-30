@@ -14,7 +14,7 @@ interface StateResult {
 }
 
 export default function StateMode() {
-  const { videoRef, ready, error, preview } = useFaceCapture();
+  const { videoRef, bindVideo, ready, error, preview, retry } = useFaceCapture({ previewIntervalMs: 900 });
   const [state, setState] = useState<StateResult | null>(null);
   const [running, setRunning] = useState(true);
 
@@ -55,7 +55,7 @@ export default function StateMode() {
       <h1>User Mode</h1>
       <p>Live emotion and attention detection combined with identity when enrolled.</p>
 
-      <FaceOverlay videoRef={videoRef} preview={preview} error={error} />
+      <FaceOverlay videoRef={videoRef} bindVideo={bindVideo} preview={preview} error={error} onRetryCamera={retry} />
 
       <button type="button" className="secondary" onClick={() => setRunning((r) => !r)}>
         {running ? "Pause analysis" : "Resume analysis"}

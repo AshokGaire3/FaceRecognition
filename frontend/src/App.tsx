@@ -7,20 +7,23 @@ import Unlock from "./pages/Unlock";
 export default function App() {
   return (
     <div className="app">
-      <nav>
-        <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : "")}>
-          Enroll
-        </NavLink>
-        <NavLink to="/unlock" className={({ isActive }) => (isActive ? "active" : "")}>
-          Unlock
-        </NavLink>
-        <NavLink to="/state" className={({ isActive }) => (isActive ? "active" : "")}>
-          User Mode
-        </NavLink>
-        <NavLink to="/dashboard" className={({ isActive }) => (isActive ? "active" : "")}>
-          Dashboard
-        </NavLink>
-      </nav>
+      <header className="app-bar">
+        <span className="app-brand">Face Unlock</span>
+        <nav>
+          <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : "")}>
+            Enroll
+          </NavLink>
+          <NavLink to="/unlock" className={({ isActive }) => (isActive ? "active" : "")}>
+            Unlock
+          </NavLink>
+          <NavLink to="/state" className={({ isActive }) => (isActive ? "active" : "")}>
+            Live mode
+          </NavLink>
+          <NavLink to="/dashboard" className={({ isActive }) => (isActive ? "active" : "")}>
+            People
+          </NavLink>
+        </nav>
+      </header>
       <Routes>
         <Route path="/" element={<Enroll />} />
         <Route path="/unlock" element={<Unlock />} />
