@@ -41,6 +41,9 @@ def create_face_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         init_db()
+        from app.pipeline.detector import warmup_detector
+
+        warmup_detector()
         yield
 
     app = FastAPI(
@@ -75,6 +78,7 @@ def create_face_app(
             "min_det_score": settings.min_det_score,
             "antispoof_threshold": settings.liveness_logit_threshold,
             "api_prefix": settings.api_prefix or "/",
+            "database_url": settings.database_url,
         }
 
     return app
