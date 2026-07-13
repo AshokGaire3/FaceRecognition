@@ -9,8 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
 
 import numpy as np
 
-from app.pipeline.detector import extract_largest_face, get_embedding
-from app.pipeline.matcher import cosine_similarity
+from app.face_recog.pipeline.detector import extract_largest_face, get_embedding
+from app.face_recog.pipeline.matcher import cosine_similarity
 
 
 def load_embedding(path: Path) -> np.ndarray:
