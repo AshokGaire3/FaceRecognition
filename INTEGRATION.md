@@ -1,6 +1,8 @@
 # Integration Guide
 
 Use this project as a **face auth feature** inside a larger app — via HTTP, Python import, or route mounting.
+This covers the `face_recog` (identity) module; `emotion_recog` follows the same patterns via
+`register_emotion_routes()` if you also want emotion/attention.
 
 ## Three integration modes
 
@@ -29,22 +31,24 @@ client.verify("selfie.jpg", expected_external_id="user-42")
 
 ```python
 from fastapi import FastAPI
-from app.factory import register_face_routes
+from app.factory import register_face_routes, register_emotion_routes
 
 app = FastAPI()
-register_face_routes(app, prefix="/face", enable_state=False, enable_admin=False)
+register_face_routes(app, prefix="/face", enable_admin=False)
+register_emotion_routes(app, prefix="/face")  # optional — skip if you don't need emotion/attention
 
 # Your routes: /api/orders, /api/profile, etc.
 # Face routes:  /face/enroll, /face/verify, ...
+# Emotion route: /face/emotion/analyze
 ```
 
 Or mount a full sub-app:
 
 ```python
-from app.factory import create_face_app
+from app.factory import create_app
 
 host = FastAPI()
-host.mount("/face", create_face_app(enable_state=False))
+host.mount("/face", create_app(enable_emotion=False))
 ```
 
 Set `API_PREFIX=/face` in `.env` when running standalone with a path prefix.
@@ -55,7 +59,7 @@ Best when face auth lives in the same Python process as your main backend.
 
 ```python
 from app.models.db import SessionLocal
-from app.services import face_auth
+from app.face_recog.services import face_auth
 
 db = SessionLocal()
 result = face_auth.verify(
@@ -100,12 +104,12 @@ Re-enrolling with the same `external_id` updates name/role and adds a new templa
 
 ```env
 API_PREFIX=/face
-ENABLE_STATE_ROUTES=false
+ENABLE_EMOTION_ROUTES=false
 ENABLE_ADMIN_ROUTES=false
 CORS_ORIGINS=["https://yourapp.com"]
 ```
 
-Disable state/admin routes in production if you only need enroll + verify.
+Disable emotion/admin routes in production if you only need enroll + verify.
 
 ## What you own vs what this provides
 
@@ -118,8 +122,9 @@ Disable state/admin routes in production if you only need enroll + verify.
 ## File map for integrators
 
 ```
-backend/app/services/face_auth.py   ← core logic (import this)
-backend/app/factory.py              ← mount routes or create app
-sdk/face_auth_client.py             ← Python HTTP client
-sdk/faceAuth.ts                     ← TypeScript HTTP client
+backend/app/face_recog/services/face_auth.py   ← core identity logic (import this)
+backend/app/emotion_recog/services/state.py    ← core emotion/attention logic
+backend/app/factory.py                          ← mount routes or create app
+sdk/face_auth_client.py                         ← Python HTTP client
+sdk/faceAuth.ts                                 ← TypeScript HTTP client
 ```
