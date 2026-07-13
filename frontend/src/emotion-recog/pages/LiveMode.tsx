@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { captureFrame, postImage } from "../api";
-import { FaceOverlay, useFaceCapture } from "../components/FaceCaptureView";
+import { captureFrame, postImage } from "../../api";
+import { FaceOverlay, useFaceCapture } from "../../face-recog/components/FaceCaptureView";
 
 interface StateResult {
   presence: string;
@@ -13,7 +13,7 @@ interface StateResult {
   similarity?: number;
 }
 
-export default function StateMode() {
+export default function LiveMode() {
   const { videoRef, bindVideo, ready, error, preview, retry } = useFaceCapture({ previewIntervalMs: 900 });
   const [state, setState] = useState<StateResult | null>(null);
   const [running, setRunning] = useState(true);
@@ -26,7 +26,7 @@ export default function StateMode() {
       if (cancelled || !videoRef.current) return;
       try {
         const blob = await captureFrame(videoRef.current);
-        const res = await postImage("/state/analyze", blob, { identify: "true" });
+        const res = await postImage("/emotion/analyze", blob, { identify: "true" });
         const data = await res.json();
         if (!cancelled) setState(data);
       } catch {

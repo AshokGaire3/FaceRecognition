@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.models.db import get_db
 from app.models.schemas import LivenessCheckResponse, VerifyResponse
-from app.services import face_auth
+from app.face_recog.services import face_auth
 
 router = APIRouter(prefix="/verify", tags=["verify"])
 

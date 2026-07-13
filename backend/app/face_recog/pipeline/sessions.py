@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from time import time
 
 from app.config import settings
-from app.pipeline.liveness import BlinkTracker
+from app.face_recog.pipeline.liveness import BlinkTracker
 
 
 @dataclass

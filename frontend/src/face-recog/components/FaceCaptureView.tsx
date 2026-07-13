@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { captureFrame, postImage } from "../api";
+import { captureFrame, postImage } from "../../api";
 import { drawFaceOverlay, type FacePreview } from "../lib/faceOverlay";
-import { useWebcam, WebcamVideo } from "../hooks/useWebcam";
+import { useWebcam, WebcamVideo } from "../../hooks/useWebcam";
 
 interface FaceCaptureOptions {
   active?: boolean;
@@ -119,6 +119,12 @@ export function FaceOverlay({
       <div className="video-wrap" ref={wrapRef}>
         <WebcamVideo videoRef={videoRef} bindVideo={bindVideo} />
         <canvas ref={canvasRef} className="face-overlay-canvas" />
+        <div className={`scan-frame ${preview?.detected ? "detected" : ""}`} aria-hidden="true">
+          <span className="corner tl" />
+          <span className="corner tr" />
+          <span className="corner bl" />
+          <span className="corner br" />
+        </div>
       </div>
       {error && (
         <div className="status err">

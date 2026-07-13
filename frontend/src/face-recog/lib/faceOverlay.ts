@@ -15,6 +15,13 @@ export interface FacePreview {
   landmarks?: Point[];
   mesh_chains?: number[][];
   align_edges?: number[][];
+  match?: {
+    recognized: boolean;
+    user_id: string | null;
+    name: string | null;
+    role: string | null;
+    similarity: number | null;
+  } | null;
   hint?: string;
 }
 
