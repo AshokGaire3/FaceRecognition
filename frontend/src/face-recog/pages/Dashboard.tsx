@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { API } from "../api";
+import { API } from "../../api";
+import { hashColor, initials } from "../../lib/avatar";
 
 interface User {
   id: string;
@@ -113,11 +114,16 @@ export default function Dashboard() {
         <ul className="user-list">
           {users.map((u) => (
             <li key={u.id}>
-              <span>
-                {u.name} <span className="badge">{u.role}</span>
-                {u.external_id && ` · ext:${u.external_id}`} · {u.template_count} template(s)
+              <span className="user-row">
+                <span className="avatar sm" style={{ background: hashColor(u.name) }}>
+                  {initials(u.name)}
+                </span>
+                <span>
+                  {u.name} <span className="badge">{u.role}</span>
+                  {u.external_id && ` · ext:${u.external_id}`} · {u.template_count} template(s)
+                </span>
               </span>
-              <button type="button" className="secondary" onClick={() => removeUser(u.id)}>
+              <button type="button" className="danger" onClick={() => removeUser(u.id)}>
                 Delete
               </button>
             </li>
@@ -132,11 +138,4 @@ export default function Dashboard() {
       </p>
     </div>
   );
-}
-
-function hashColor(s: string): string {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  const hue = h % 360;
-  return `hsl(${hue} 55% 58%)`;
 }

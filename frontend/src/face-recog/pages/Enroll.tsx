@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { API, captureFrame, postImages } from "../api";
+import { API, captureFrame, postImages } from "../../api";
 import ConsentGate, { hasStoredConsent } from "../components/ConsentGate";
 import { FaceOverlay, useFaceCapture } from "../components/FaceCaptureView";
 

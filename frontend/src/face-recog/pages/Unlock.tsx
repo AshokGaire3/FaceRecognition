@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { API, captureFrame, postImage, randomSessionId } from "../api";
+import { API, captureFrame, postImage, randomSessionId } from "../../api";
 import { FaceOverlay, useFaceCapture } from "../components/FaceCaptureView";
+import { hashColor, initials } from "../../lib/avatar";
 
 interface EnrolledPerson {
   id: string;
@@ -111,8 +112,13 @@ export default function Unlock() {
                     : ""
                 }
               >
-                <span className="recognizes-name">{p.name}</span>
-                <span className="recognizes-role">{p.role}</span>
+                <span className="avatar" style={{ background: hashColor(p.name) }}>
+                  {initials(p.name)}
+                </span>
+                <span className="recognizes-name-wrap">
+                  <span className="recognizes-name">{p.name}</span>
+                  <span className="recognizes-role">{p.role}</span>
+                </span>
               </li>
             ))}
           </ul>
