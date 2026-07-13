@@ -1,6 +1,6 @@
 """Landmark groups for face mesh visualization (WFLW 106-point layout)."""
 
-from app.pipeline.liveness import LEFT_EYE, RIGHT_EYE
+from app.face_recog.pipeline.liveness import LEFT_EYE, RIGHT_EYE
 
 # Chains of landmark indices — drawn as connected lines
 MESH_CHAINS: list[list[int]] = [

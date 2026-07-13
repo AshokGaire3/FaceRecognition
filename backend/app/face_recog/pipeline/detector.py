@@ -43,15 +43,15 @@ def _resize_image(img: np.ndarray, max_side: int) -> tuple[np.ndarray, float]:
 
 
 def _scale_face_coords(face, inv_scale: float, orig_w: int, orig_h: int):
-    """Map detection coords from resized image back to original dimensions."""
+    """Map detection coords from resized (smaller) image back to original (larger) dimensions."""
     if inv_scale == 1.0:
         return face
-    face.bbox = face.bbox / inv_scale
+    face.bbox = face.bbox * inv_scale
     if getattr(face, "kps", None) is not None:
-        face.kps = face.kps / inv_scale
+        face.kps = face.kps * inv_scale
     lm = getattr(face, "landmark_2d_106", None)
     if lm is not None:
-        face.landmark_2d_106 = lm / inv_scale
+        face.landmark_2d_106 = lm * inv_scale
     return face
 
 

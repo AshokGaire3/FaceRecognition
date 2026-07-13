@@ -1,20 +1,20 @@
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from sqlalchemy.orm import Session
 
+from app.emotion_recog.services.state import analyze_state
 from app.models.db import get_db
 from app.models.schemas import StateResponse
-from app.services import face_auth
 
-router = APIRouter(prefix="/state", tags=["state"])
+router = APIRouter(prefix="/emotion", tags=["emotion"])
 
 
 @router.post("/analyze", response_model=StateResponse)
-async def analyze_state(
+async def analyze(
     image: UploadFile = File(...),
     identify: bool = Form(default=True),
     db: Session = Depends(get_db),
 ):
-    result = face_auth.analyze_state(db, await image.read(), identify=identify)
+    result = analyze_state(db, await image.read(), identify=identify)
     return StateResponse(
         presence=result.presence,
         emotion=result.emotion,

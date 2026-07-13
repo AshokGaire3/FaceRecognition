@@ -1,9 +1,9 @@
 """Face detection preview for live capture overlay."""
 
 from app.config import settings
-from app.pipeline.detector import extract_largest_face, get_embedding
-from app.pipeline.matcher import find_best_match
-from app.pipeline.mesh import ALIGN_EDGES, ALIGN_LABELS, MESH_CHAINS
+from app.face_recog.pipeline.detector import extract_largest_face, get_embedding
+from app.face_recog.pipeline.matcher import find_best_match
+from app.face_recog.pipeline.mesh import ALIGN_EDGES, ALIGN_LABELS, MESH_CHAINS
 
 
 def build_face_preview(image_bytes: bytes, gallery: list | None = None) -> dict:

@@ -6,12 +6,11 @@ import numpy as np
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.pipeline.antispoof import check_liveness as check_antispoof
-from app.pipeline.detector import average_embeddings, extract_largest_face, get_embedding
-from app.pipeline.liveness import BlinkTracker, compute_ear
-from app.pipeline.matcher import find_best_match, match_confidence
-from app.pipeline.sessions import get_tracker, remove_session
-from app.pipeline.state import analyze_emotion, estimate_attention
+from app.face_recog.pipeline.antispoof import check_liveness as check_antispoof
+from app.face_recog.pipeline.detector import average_embeddings, extract_largest_face, get_embedding
+from app.face_recog.pipeline.liveness import BlinkTracker, compute_ear
+from app.face_recog.pipeline.matcher import find_best_match, match_confidence
+from app.face_recog.pipeline.sessions import get_tracker, remove_session
 from app.storage.repository import (
     add_refine_template,
     enroll_or_update_user,
@@ -19,7 +18,6 @@ from app.storage.repository import (
     get_user_by_id,
     load_gallery,
     load_gallery_for_user,
-    log_state,
     log_verify,
 )
 
@@ -57,22 +55,8 @@ class VerifyResult:
     liveness_hint: str | None = None
 
 
-@dataclass
-class StateResult:
-    presence: str
-    emotion: str | None = None
-    attention: str | None = None
-    attention_score: float | None = None
-    user_id: str | None = None
-    external_id: str | None = None
-    name: str | None = None
-    role: str | None = None
-    access: str | None = None
-    similarity: float | None = None
-
-
 class FaceAuthService:
-    """Drop-in face enrollment, verification, and state analysis."""
+    """Drop-in face enrollment and verification."""
 
     def enroll(
         self,
@@ -224,54 +208,6 @@ class FaceAuthService:
             liveness_passed=liveness_ok,
             liveness_score=antispoof["liveness_score"],
             liveness_hint=hint,
-        )
-
-    def analyze_state(
-        self,
-        db: Session,
-        image_bytes: bytes,
-        *,
-        identify: bool = True,
-    ) -> StateResult:
-        face, img = extract_largest_face(image_bytes)
-        if face is None:
-            return StateResult(presence="absent")
-
-        emotion = analyze_emotion(img)
-        attention, attention_score = estimate_attention(face, img.shape)
-
-        user_id = external_id = name = role = None
-        access = similarity = None
-
-        if identify:
-            gallery = load_gallery(db)
-            if gallery:
-                query = get_embedding(face)
-                user_id, name, role, similarity = find_best_match(query, gallery)
-                access = "granted" if user_id else "denied"
-                if user_id:
-                    user = get_user_by_id(db, user_id)
-                    external_id = user.external_id if user else None
-
-        log_state(
-            db,
-            user_id=user_id,
-            emotion=emotion,
-            attention=attention,
-            attention_score=attention_score,
-        )
-
-        return StateResult(
-            presence="present",
-            emotion=emotion,
-            attention=attention,
-            attention_score=attention_score,
-            user_id=user_id,
-            external_id=external_id,
-            name=name,
-            role=role,
-            access=access,
-            similarity=similarity,
         )
 
     def _resolve_gallery(

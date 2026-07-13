@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     api_prefix: str = ""
     det_size: int = 512
     preview_max_side: int = 480
-    enable_state_routes: bool = True
+    enable_emotion_routes: bool = True
     enable_admin_routes: bool = True
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
